@@ -12,8 +12,9 @@
 | LOM Cheats | `Cheats/` | 0.1.0 | 作弊視窗（F9）：決策時顯示全部選項、好感與結識 |
 | LOM CombatSpeed | `CombatSpeed/` | 0.1.0 | 戰鬥加速倍率（設定 `General.SpeedMultiplier`，預設 x6） |
 | LOM DialogTweaks | `DialogTweaks/` | 0.1.0 | 滾輪下一句（`General.WheelNext`）、F8 自動跳過已讀（`AutoSkip.*`） |
+| LOM SaveComments | `SaveComments/` | 0.1.0 | 存檔欄位註解（F2） |
 
-快捷鍵：遊戲本身沒有用 F 鍵。時光機 F6／F7，DialogTweaks F8，Cheats F9。（第三方 SaveSlotExpander 原本用 F2／F3；1.0.6001.4 起遊戲內建 100 個存檔欄位，已移除）
+快捷鍵：遊戲本身沒有用 F 鍵。SaveComments F2，時光機 F6／F7，DialogTweaks F8，Cheats F9。（第三方 SaveSlotExpander 原本用 F2／F3；1.0.6001.4 起遊戲內建 100 個存檔欄位，已移除，註解功能改由 SaveComments 提供）
 
 ---
 
@@ -219,6 +220,15 @@ Mod 內建本機網頁服務，頁面檔在 `BepInEx/plugins/LOM_TimeMachine/gui
 - **用旗標當好感的角色**（`FlagAffection`，使用者決定）：孟仙謠顯示／修改旗標 H04003「孟仙謠好感」，不是人際關係的好感度（那個沒有劇本會改、也沒有條件用到）。遊戲更新後要確認是否改回一般好感度（劇本改 special831 的好感、或條件改看好感度·孟仙謠）。
 
 ---
+
+## 4b. LOM SaveComments：存檔欄位註解（F2）
+
+- 存檔／讀檔畫面：先看滑鼠指著的欄位（EventSystem 射線只取最上層，確認視窗擋著就不算），沒有再看鍵盤／手把選中的；欄位元件是 `LoadSlotPanel`、`SaveSlotPanel`、`RecentSaveSlotPanel`（讀檔畫面的「最近存檔」）。
+- 只有手動欄位（`_slot` 全是數字，001～100）且有存檔才能寫；自動存檔不加。
+- 顯示：三種欄位 `Setup` 的 Postfix 把 `LabelFormat`（預設 `　【{0}】`）接在 `_timeText` 後面。日期框寬 650、19 號字、只容一行（第二行被截掉），不另外加 UI 物件，不會和 1.0.6001.4 新增、會撐高欄位的標籤列重疊。
+- 存檔：遊戲存檔資料夾（`persistentDataPath/GetUserFolder()`）的 `SaveSlotComments.ini`，`欄位 = 註解`、UTF-8 BOM；沿用 SaveSlotExpander 的檔案與格式。每次用到時比對修改時間，外部改了會重讀；寫入先寫 `.tmp` 再換掉。
+- `SaveSystem.DeleteSaveData` 的 Postfix 刪掉該欄註解（遊戲只有讀檔畫面的刪除會呼叫）；覆蓋存檔保留註解。
+- 編輯視窗是 IMGUI（中文輸入法可用；遊戲 activeInputHandler＝Both，`Input.compositionString` 可用）：開著時停用所有 InputAction 與 EventSystem（同時光機）。Enter 確定、Esc／F2 取消，輸入法選字中的 Enter／Esc 不算。存好只對同一欄重跑 `Setup`（全部重跑要重讀 100 個存檔）。
 
 ## 5. 五塊錢的未讀判斷
 
