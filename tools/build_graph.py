@@ -721,6 +721,8 @@ def combat_actions(refs):
         elif t == "CombatEventActionRemoveAllSupport":
             how = "的支援全部退場" if o.get("_removeAll") else f"隨機 {o.get('_count')} 個支援退場"
             texts.append(f"{SIDE.get(o.get('_character'), '')}{how}")
+        elif t == "CombatEventActionIdleRound":
+            texts.append(f"雙方閒置 {o.get('_rounds', 1)} 回合")
         elif t == "CombatEventActionLoadScene":
             texts.append("戰鬥直接結束")
         elif t == "CombatEventActionSetStoryScript":

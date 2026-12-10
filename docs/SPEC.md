@@ -13,7 +13,7 @@
 | LOM CombatSpeed | `CombatSpeed/` | 0.1.0 | 戰鬥加速倍率（設定 `General.SpeedMultiplier`，預設 x6） |
 | LOM DialogTweaks | `DialogTweaks/` | 0.1.0 | 滾輪下一句（`General.WheelNext`）、F8 自動跳過已讀（`AutoSkip.*`） |
 
-快捷鍵：遊戲本身沒有用 F 鍵。SaveSlotExpander 用 F2／F3，時光機 F6／F7，DialogTweaks F8，Cheats F9。
+快捷鍵：遊戲本身沒有用 F 鍵。時光機 F6／F7，DialogTweaks F8，Cheats F9。（第三方 SaveSlotExpander 原本用 F2／F3；1.0.6001.4 起遊戲內建 100 個存檔欄位，已移除）
 
 ---
 
@@ -309,6 +309,7 @@ Mod 內建本機網頁服務，頁面檔在 `BepInEx/plugins/LOM_TimeMachine/gui
 
 - `data/`、`preview/` 不進 git（遊戲文字、可重建）。
 - 遊戲資產字串是 Big5 誤存，UnityPy 讀出會亂碼：一律用在地化文字或 ASCII 名稱。
+- 決鬥事件動作（`CombatEventAction*`）沒列在 `refresh_data.sh` 的就不會抽出來，`build_graph.py` 的 `combat_actions` 沒處理的種類會直接略過、不報錯：遊戲更新時看反編譯有沒有新的 `CombatEventAction*` 類別，兩邊都要補（1.0.6001.4 新增 `IdleRound`＝雙方閒置 N 回合）。
 - 存檔旗標：`tools/SaveDump`（`SaveDump.exe <存檔> [旗標前綴...]`）。
 
 ### 條件組合（StatGroupVariable）
