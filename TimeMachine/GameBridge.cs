@@ -52,7 +52,7 @@ internal static class GameBridge
         ExecuteLoadGameDataMethod.Invoke(SaveSystem.Instance, new object[] { save.GameSave });
         StoryLogData.Load(save.GameSave); // 1.0.6001.0 起回想不在 ExecuteLoadGameData 裡，遊戲每個讀檔入口都另外呼叫
         SaveSystem.Instance.SaveUniverseData();
-        MissionManagerData.Instance.UpdateCheckMissions();
+        MissionManagerData.Instance.UpdateCheckMissions(fromLoad: true); // 1.0.6001.5 起：讀到劇情場景時不重跑新一旬的旗標與時間更新
         SceneController.Instance.LoadCurrentScene();
     }
 }

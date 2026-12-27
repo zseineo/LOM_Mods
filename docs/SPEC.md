@@ -9,7 +9,7 @@
 
 | Mod | 資料夾 | 版本 | 用途 |
 |---|---|---|---|
-| LOM TimeMachine | `TimeMachine/` | 0.9.2 | 時光機存檔（F6）＋「算命仙」網頁（F7）＋事件紀錄 |
+| LOM TimeMachine | `TimeMachine/` | 0.9.3 | 時光機存檔（F6）＋「算命仙」網頁（F7）＋事件紀錄 |
 | LOM Cheats | `Cheats/` | 0.1.0 | 作弊視窗（F9）：決策時顯示全部選項、好感與結識 |
 | LOM CombatSpeed | `CombatSpeed/` | 0.1.0 | 戰鬥加速倍率（設定 `General.SpeedMultiplier`，預設 x6） |
 | LOM DialogTweaks | `DialogTweaks/` | 0.1.0 | 滾輪下一句（`General.WheelNext`）、F8 自動跳過已讀（`AutoSkip.*`） |
@@ -45,8 +45,9 @@
 ### 存讀檔流程（GameBridge.cs，要和遊戲一致）
 
 - 存：反射呼叫 `SaveSystem.CreateSaveData(bool includeStoryLog)`，一定要傳 `true`（反射不會套用預設值）。自動存檔、關鍵節點、算命仙的目前狀態都用它。
-- 讀（F6、網頁共用 `GameBridge.Load`）：`StopMusic` → `ExecuteLoadGameData` → `StoryLogData.Load` → `SaveUniverseData` → `UpdateCheckMissions` → `LoadCurrentScene`，同遊戲 `LoadSlotPanel.OnTitleClick`＋`SaveSystem.LoadGameData`，只是不換存檔欄位。
-- 1.0.6001.0 起才有回想紀錄與上面兩處改動；0.9.2 起不支援更舊的遊戲版本。更舊的時光機存檔可以讀，回想是空的。
+- 讀（F6、網頁共用 `GameBridge.Load`）：`StopMusic` → `ExecuteLoadGameData` → `StoryLogData.Load` → `SaveUniverseData` → `UpdateCheckMissions(fromLoad: true)` → `LoadCurrentScene`，同遊戲 `LoadSlotPanel.OnTitleClick`＋`SaveSystem.LoadGameData`，只是不換存檔欄位。
+- 1.0.6001.0 起才有回想紀錄與上面兩處改動；更舊的時光機存檔可以讀，回想是空的。
+- 1.0.6001.5 起 `UpdateCheckMissions` 多了 `fromLoad`：讀到劇情場景時不重跑新一旬的旗標與時間更新。遊戲手動讀檔一律傳 `true`，時光機照傳。0.9.3 起要遊戲 1.0.6001.5 以後的版本（0.9.2 只能用在 6001.0～6001.4）。
 
 ### 覆蓋規則（使用者決定）
 

@@ -40,8 +40,17 @@ public static class Bridge
         }
         foreach (var p in new[] { "SoundManager.StopMusic", "SaveSystem.ExecuteLoadGameData", "SaveSystem.SaveUniverseData", "MissionManagerData.UpdateCheckMissions", "SceneController.LoadCurrentScene" })
         {
-            var il = clear(get(p.Split('.')[0], p.Split('.')[1]));
+            var method = get(p.Split('.')[0], p.Split('.')[1]);
+            var il = clear(method);
             il.Emit(OpCodes.Ldstr, "  step " + p);
+            // bool 參數的值也印出來（例如 fromLoad），看 Mod 傳的和遊戲一不一樣
+            foreach (var b in method.Parameters.Where(x => x.ParameterType.FullName == "System.Boolean"))
+            {
+                il.Emit(OpCodes.Ldstr, " " + b.Name + "=");
+                il.Emit(OpCodes.Ldarg, b);
+                il.Emit(OpCodes.Box, m.TypeSystem.Boolean);
+                il.Emit(OpCodes.Call, m.ImportReference(typeof(string).GetMethod("Concat", new[] { typeof(object), typeof(object), typeof(object) })));
+            }
             il.Emit(OpCodes.Call, m.ImportReference(typeof(Console).GetMethod("WriteLine", new[] { typeof(string) })));
             il.Emit(OpCodes.Ret);
         }

@@ -8,11 +8,11 @@
 
 ## 目前狀態（2026-12-27）
 
-遊戲目前是 **1.0.6001.5**（2026-12-22 更新），repo 的程式與網頁資料做到 **1.0.6001.4**。
+遊戲目前是 **1.0.6001.5**（2026-12-22 更新），repo 的程式與網頁資料都已對應這一版。
 
 | Mod | 版本 | 已發布 | 在 6001.5 的檢查結果（離線） |
 |---|---|---|---|
-| TimeMachine | 0.9.2 | 是 | **讀檔壞掉**，見下方第 1 項；存檔正常 |
+| TimeMachine | 0.9.3 | 是 | 通過，存讀檔流程也離線跑過 |
 | Cheats | 0.1.0 | 是 | 通過 |
 | CombatSpeed | 0.1.0 | 是 | 通過 |
 | DialogTweaks | 0.1.0 | 是 | 通過 |
@@ -22,20 +22,13 @@
 
 ### 待辦，依優先順序
 
-1. **修時光機讀檔（影響已發布的 0.9.2）**
-   - 症狀：在 6001.5 用 F6 或網頁讀檔會丟出 `MissingMethodException: MissionManagerData.UpdateCheckMissions()`。
-   - 原因：遊戲把它改成 `UpdateCheckMissions(bool fromLoad = false)`，遊戲自己的讀檔入口都傳 `true`。
-   - 修法：`TimeMachine/GameBridge.cs` 的 `Load` 改成 `UpdateCheckMissions(fromLoad: true)`，再重編。
-     **只重編不改程式是不夠的**：編得過，但會用預設的 `false`，讀到劇情場景的存檔時會多跑一次「新的一旬」的旗標與時間更新，和遊戲不同。
-   - 改完的版本不能在 6001.4 以前的遊戲上讀檔，發布說明要寫最低遊戲版本；SPEC 第 1 節「存讀檔流程」一起更新。
-2. **網頁資料更新到 6001.5**：照下方「遊戲更新時」做。已先比對過，事件資料只有一處不同：`S2200/S2200_01` 的時間從「第2年4月上旬」變成「第2年4月上旬～5月中旬」。
-3. **發布 SaveComments 0.1.0**：程式已完成，還沒有 Release。
-4. **遊戲內實測**，下列項目沒有實測紀錄：
+1. **發布 SaveComments 0.1.0**：程式已完成，還沒有 Release。
+2. **遊戲內實測**，下列項目沒有實測紀錄：
    - TimeMachine 0.9.1 以後的版本，只做過離線檢查
    - TimeMachine 的「江陵」關鍵節點
    - DialogTweaks 的滾輪下一句、F8 自動跳過已讀
    - SaveComments 全部功能
-5. **`rebuild_guide.sh` 不會自己建 `preview/`**，全新 clone 直接跑會失敗，目前要先手動 `mkdir`。
+3. **`rebuild_guide.sh` 不會自己建 `preview/`**，全新 clone 直接跑會失敗，目前要先手動 `mkdir`。
 
 ### 還沒定案
 
@@ -108,7 +101,7 @@ powershell -ExecutionPolicy Bypass -File tools/check/save_load/bridge.ps1
 ```
 
 預設測剛編好的 DLL；加 `-Mod <路徑>` 可以測已安裝或已發布的版本。
-它不檢查傳給遊戲方法的參數值，所以待辦第 1 項「只重編」的版本也會通過；參數要自己和反編譯的遊戲程式對。
+步驟後面會印出傳給遊戲的參數，要自己和反編譯的遊戲程式（`LoadSlotPanel.OnTitleClick`）對，不同也不會報錯。6001.5 應該是 `fromLoad=True`。
 
 **算命仙網頁**：開所有分頁找 JS 錯誤，並檢查每個條件的寫法，約 10 秒。
 
@@ -116,14 +109,14 @@ powershell -ExecutionPolicy Bypass -File tools/check/save_load/bridge.ps1
 bash tools/check/audit.sh
 ```
 
-第一行要是 `errors=[]`。可疑寫法列在 `preview/check/audit.txt`，6001.4 的基準是：內部符號 3、重複字 1、要從特定 30、一定成立／不會成立 19、正反可疑 25＋25。
+第一行要是 `errors=[]`。可疑寫法列在 `preview/check/audit.txt`，6001.5 的基準是：內部符號 3、重複字 1、要從特定 30、一定成立／不會成立 19、正反可疑 25＋25。
 改規則前先另存一份 `audit.txt`，改完用 diff 看多了什麼。
 
 **連上遊戲的狀態**：`tools/check/mock_server.py` 用存檔模擬 Mod 的 API，用法寫在檔案開頭。
 
 ## 遊戲更新時
 
-遊戲更新後 Mod 可能直接壞掉，**編譯通過不代表沒問題**。6001.0 和 6001.5 都改了存讀檔流程，原始碼照樣編得過，已發布的版本卻壞了。
+遊戲更新後 Mod 可能直接壞掉，**編譯通過不代表沒問題**。6001.0 和 6001.5 都改了存讀檔流程，原始碼照樣編得過，已發布的版本卻壞了；6001.5 那次連重編都不夠，還要補傳新參數。
 
 1. 對**已安裝和已發布的** DLL 跑上面的「Mod 相容性」和「時光機存讀檔」，不要只測重編的。
 2. `bash tools/refresh_data.sh`。舊資料會改名成 `data_old_<時間>`。
@@ -159,7 +152,7 @@ bash tools/check/audit.sh
    gh release create <Mod>-v<版本> LOM_<Mod>_v<版本>.zip --prerelease --title "<中文名> v<版本>（測試版）" --notes-file notes.md
    ```
 
-   說明的寫法參考 [TimeMachine-v0.9.2](https://github.com/zseineo/LOM_Mods/releases/tag/TimeMachine-v0.9.2)：最低遊戲版本、修了什麼、有沒有在遊戲內測過。
+   說明的寫法參考 [TimeMachine-v0.9.3](https://github.com/zseineo/LOM_Mods/releases/tag/TimeMachine-v0.9.3)：最低遊戲版本、修了什麼、有沒有在遊戲內測過。
 
 ## 不要改的東西
 
