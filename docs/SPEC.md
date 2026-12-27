@@ -1,6 +1,7 @@
 # 活俠傳 Mod 規格
 
 這份文件記錄 repo 裡各個 Mod 目前的功能、規則與維護方式。改了規則或加了功能時一併更新這裡。
+環境安裝、第一次建置、發布步驟與目前待辦見 [HANDOFF.md](HANDOFF.md)。
 
 - 遊戲：活俠傳（Legend of Mortal），Unity 2020.3 Mono，**64 位元**（2026-10-15 更新後）
 - 載入器：BepInEx 6.0.0-be.692 win-x64（遊戲目錄的 `winhttp.dll`）
@@ -158,7 +159,7 @@ Mod 內建本機網頁服務，頁面檔在 `BepInEx/plugins/LOM_TimeMachine/gui
 - 範圍：同一個條件裡「A≥20 且 A<60」寫成「A 20～59」；「不是（A<0；A>0）」取交集；交集剛好是原本某個條件就照原本的寫。
 - 「已開發·開發項目_X」寫成「已開發／還沒開發「X」」，「開發等級·…」寫成「「X」開發等級≥N」；秘笈 0 級寫「沒練／練過「X」」；兩個天賦加總寫「有天賦「A」或「B」」；「條件·X ≠ 1」寫成「不是「X」」。
 - 累計次數的來源有多個時用括號：「（選A；選B）的累計次數」；勝利、落敗都會加的寫成「戰鬥的累計次數」。
-- 檢查工具：scratchpad 的 `mk_audit.py`＋`audit_check.py`＋`audit_tmpl.py` 把網頁會用到的每個條件輸出成「原始 → 寫法」，自動找漏出的代號、重複字、正反可疑，再依樣式分組人工讀。
+- 檢查工具：`tools/check/audit.sh`（`audit_page.py`＋`audit_check.py`＋`audit_tmpl.py`）把網頁會用到的每個條件輸出成「原始 → 寫法」，自動找漏出的代號、重複字、正反可疑，再依樣式分組人工讀。
 - 限定路線標籤（頑抗、西武林盟、留學：崆峒…）會往上繼承。
 
 ### 流程圖分段
@@ -356,8 +357,9 @@ Mod 內建本機網頁服務，頁面檔在 `BepInEx/plugins/LOM_TimeMachine/gui
 ### 測試
 
 - JS 語法：抽出頁面最後一個 `<script>` 用 `node --check`。
-- 畫面：mock server（模擬 `/api/*`）＋無頭 Chrome 截圖／dump-dom；稽核腳本會開所有分頁、點所有事件，掃原始旗標、含糊說法、XXX 等。
-- 改 Python 的修補腳本要注意換行：`build_graph.py` 是 CRLF，`flowchart_template.html` 是 LF。
+- 網頁：`bash tools/check/audit.sh` 用無頭 Chrome 開所有分頁找 JS 錯誤，並檢查每個條件的寫法；`tools/check/mock_server.py` 用存檔模擬 `/api/*`，看連上遊戲時的畫面。
+- Mod：`tools/check/compat`（遊戲成員、Harmony 目標、反射名稱還在不在）、`tools/check/save_load/bridge.ps1`（離線跑一次時光機存讀檔）。
+- 用法與判讀見 [HANDOFF.md](HANDOFF.md) 的「檢查」。
 
 ### Git
 
